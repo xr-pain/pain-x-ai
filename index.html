@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhiteX Premium Hub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body, html {
+            height: 100vh;
+            background: #000;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        .container { display: flex; flex-direction: column; height: 100vh; }
+
+        /* --- Compact Top Panel --- */
+        #top-panel {
+            flex: 0 0 24%;
+            padding: 8px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: radial-gradient(circle at top right, #1a1a2e, #000);
+            border-bottom: 1.5px solid rgba(0, 242, 255, 0.3);
+            position: relative;
+        }
+
+        .meta-row { display: flex; justify-content: space-between; align-items: center; }
+        .sys-info { font-family: 'JetBrains Mono', monospace; font-size: 7px; color: rgba(255,255,255,0.4); }
+        .sys-info b { color: #00ff88; }
+
+        .brand-title { 
+            font-size: 18px; font-weight: 800; letter-spacing: 1px; 
+            text-align: center; margin: 4px 0; 
+            background: linear-gradient(90deg, #fff, #00f2ff, #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .login-row {
+            display: flex; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px; padding: 3px;
+        }
+        .login-row input { flex: 1; background: transparent; border: none; color: #fff; padding: 8px 12px; font-size: 14px; outline: none; }
+        .login-row button { background: #fff; color: #000; border: none; padding: 0 15px; border-radius: 9px; font-weight: 800; font-size: 10px; cursor: pointer; }
+
+        #terminal-screen {
+            display: none; font-family: 'JetBrains Mono', monospace; font-size: 8px;
+            color: #00ff88; height: 55px; overflow-y: hidden; background: rgba(0,0,0,0.95);
+            padding: 6px; border-radius: 8px; border: 1px solid rgba(0,255,136,0.4);
+        }
+
+        #finalResultScreen { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .res-top { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0 5px; }
+        .res-text { font-size: 24px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 15px currentColor; }
+        .res-timer { font-family: 'JetBrains Mono'; font-size: 12px; color: #00f2ff; background: rgba(0,242,255,0.1); padding: 2px 8px; border-radius: 4px; }
+
+        .action-btns { display: flex; gap: 8px; width: 100%; margin-top: 6px; }
+        .btn-win { flex: 1; background: #00ff88; color: #000; border: none; padding: 8px; border-radius: 8px; font-weight: 800; font-size: 10px; cursor: pointer; box-shadow: 0 3px 0 #009e54; }
+        .btn-loss { flex: 1; background: #ff003c; color: #fff; border: none; padding: 8px; border-radius: 8px; font-weight: 800; font-size: 10px; cursor: pointer; box-shadow: 0 3px 0 #b3002a; }
+        .btn-win:disabled, .btn-loss:disabled { opacity: 0.3; cursor: not-allowed; transform: translateY(2px); box-shadow: none; }
+
+        .footer-stats { display: flex; justify-content: space-between; font-size: 7px; font-family: 'JetBrains Mono', monospace; color: rgba(255,255,255,0.25); }
+
+        .bottom-section { flex: 1; background: #fff; border-radius: 20px 20px 0 0; overflow: hidden; margin-top: 4px; border-top: 2px solid #00f2ff; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="top-panel">
+            <div class="meta-row">
+                <div class="sys-info">SERVER: <b>TK_V4_PRO</b><br>LATENCY: <span id="ping">12ms</span></div>
+                <div class="sys-info" style="text-align: right;">STATUS: <b>SECURE</b><br>MODE: <span id="mode-text" style="color:#00ff88">STABLE</span></div>
+            </div>
+
+            <h1 class="brand-title">WhiteX Dashboard</h1>
+
+            <div class="login-row" id="login-box">
+                <input type="password" id="pass" placeholder="Authorization Code">
+                <button onclick="runVerify()">VERIFY</button>
+            </div>
+
+            <div class="login-row" id="hack-row" style="display: none;">
+                <input type="number" id="periodInput" placeholder="Enter Period ID">
+                <button style="background: #00f2ff;" onclick="startHackingAnim()">ANALYZE</button>
+            </div>
+
+            <div id="terminal-screen"></div>
+
+            <div id="finalResultScreen">
+                <div class="res-top">
+                    <div style="font-size: 8px; color: #666;">ID: <span id="displayPeriod" style="color:#00f2ff">---</span></div>
+                    <div id="resArea"><div id="bigSmallText" class="res-text"></div></div>
+                    <div id="timerText" class="res-timer">00:30</div>
+                </div>
+                <div class="action-btns">
+                    <button class="btn-win" id="winBtn" onclick="recordWin()">PREV WIN</button>
+                    <button class="btn-loss" id="lossBtn" onclick="recordLoss()">PREV LOSS</button>
+                </div>
+            </div>
+            
+            <div class="footer-stats">
+                <span id="system-status">AWAITING SYSTEM AUTH...</span>
+                <span>WHITEX PREMIUM PRO v4.3</span>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <iframe src="https://tkclub2.com/#/register?invitationCode=44481186853"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const signalData = {"01":"Big","02":"Big","03":"Small","04":"Big","05":"Big","06":"Small","07":"Big","08":"Small","09":"Small","10":"Small","11":"Small","12":"Small","13":"Small","14":"Big","15":"Big","16":"Small","17":"Big","18":"Small","19":"Big","20":"Big","21":"Big","22":"Big","23":"Small","24":"Big","25":"Small","26":"Small","27":"Big","28":"Big","29":"Big","30":"Big","31":"Small","32":"Big","33":"Big","34":"Big","35":"Small","36":"Big","37":"Small","38":"Big","39":"Big","40":"Small","41":"Small","42":"Big","43":"Small","44":"Small","45":"Small","46":"Small","47":"Big","48":"Big","49":"Big","50":"Small","51":"Small","52":"Small","53":"Small","54":"Big","55":"Big","56":"Small","57":"Small","58":"Big","59":"Big","60":"Big","61":"Small","62":"Small","63":"Small","64":"Small","65":"Big","66":"Big","67":"BIG","68":"BIG","69":"Big","70":"Big","71":"Small","72":"Big","73":"BIG","74":"Big","75":"Small","76":"Small","77":"Big","78":"Small","79":"Big","80":"Small","81":"Big","82":"Big","83":"Big","84":"Small","85":"Small","86":"Small","87":"Big","88":"Big","89":"Small","90":"Big","91":"Big","92":"Big","93":"Big","94":"Big","95":"Big","96":"Big","97":"Big","98":"Small","99":"Big","100":"Big"};
+        
+        let baseP = 0, startT = 0, lossCount = 0, manualFlip = false, lastPeriod = "";
+
+        function recordWin() { if(manualFlip) { } else { lossCount = 0; } disableButtons("VOTED"); }
+
+        function recordLoss() {
+            if(manualFlip) { manualFlip = false; lossCount = 0; document.getElementById('mode-text').innerText = "STABLE"; } 
+            else { lossCount++; if(lossCount >= 2) { manualFlip = true; document.getElementById('mode-text').innerText = "FLIPPED"; } }
+            disableButtons("VOTED");
+        }
+
+        function disableButtons(t) {
+            document.getElementById('winBtn').disabled = true; document.getElementById('lossBtn').disabled = true;
+            document.getElementById('winBtn').innerText = t; document.getElementById('lossBtn').innerText = t;
+        }
+
+        function enableButtons() {
+            document.getElementById('winBtn').disabled = false; document.getElementById('lossBtn').disabled = false;
+            document.getElementById('winBtn').innerText = "PREV WIN"; document.getElementById('lossBtn').innerText = "PREV LOSS";
+        }
+
+        function runVerify() { if(document.getElementById('pass').value === "WHITEX") { document.getElementById('login-box').style.display = "none"; document.getElementById('hack-row').style.display = "flex"; } else { alert("WRONG CODE"); } }
+
+        function startHackingAnim() {
+            const v = document.getElementById("periodInput").value; if(!v) return;
+            baseP = parseInt(v); document.getElementById('hack-row').style.display = "none";
+            const term = document.getElementById('terminal-screen'); term.style.display = "block";
+            const lines = [">_ Handshaking...", ">_ Fetching Pattern...", ">_ 0x77-ADDR_MATCH", ">_ SIGNAL_LOCKED"];
+            let i = 0;
+            const interval = setInterval(() => {
+                term.innerHTML += lines[i] + "<br>"; i++;
+                if(i >= lines.length) { clearInterval(interval); setTimeout(() => { term.style.display = "none"; document.getElementById("finalResultScreen").style.display = "flex"; startEngine(); }, 500); }
+            }, 300);
+        }
+
+        function startEngine() {
+            startT = Math.floor((new Date().getMinutes()*60 + new Date().getSeconds())/30);
+            setInterval(() => {
+                const now = new Date();
+                const dSec = (60-now.getSeconds())>30 ? (60-now.getSeconds()-30) : (60-now.getSeconds());
+                document.getElementById("timerText").innerText = "00:" + (dSec<10?"0"+dSec:dSec);
+                
+                const curP = baseP + (Math.floor((now.getMinutes()*60 + now.getSeconds())/30) - startT);
+                if(curP != lastPeriod) { lastPeriod = curP; enableButtons(); }
+
+                document.getElementById("displayPeriod").innerText = curP;
+                const area = document.getElementById("bigSmallText");
+                
+                if(dSec>=28 || dSec<=1) { area.innerText = "WAIT"; area.style.color = "#333"; } 
+                else {
+                    const l2 = curP.toString().slice(-2).padStart(2,'0');
+                    const lastDigit = parseInt(l2.slice(-1)); // Get last digit of period (0-9)
+                    
+                    let res = signalData[l2] || "Small";
+
+                    // --- Logic Update: Flip if last digit is 5,6,7,8,9 ---
+                    let shouldFlip = manualFlip; 
+                    if(lastDigit >= 5) { shouldFlip = !shouldFlip; }
+
+                    if(shouldFlip) { res = (res.toLowerCase() === 'big') ? "Small" : "Big"; }
+
+                    area.innerText = res.toUpperCase();
+                    area.style.color = (res.toLowerCase() === 'big') ? "#00f2ff" : "#ff003c";
+                }
+            }, 500);
+        }
+
+        setInterval(() => { document.getElementById('ping').innerText = Math.floor(10 + Math.random() * 5) + "ms"; }, 3000);
+    </script>
+</body>
+</html>
